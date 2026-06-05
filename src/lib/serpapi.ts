@@ -34,6 +34,7 @@ type SerpJob = {
   description?: string;
   job_id?: string;
   share_link?: string;
+  thumbnail?: string;
   detected_extensions?: {
     posted_at?: string;
     schedule_type?: string;
@@ -77,6 +78,18 @@ function parseSalary(raw?: string): [number, number] | undefined {
   return [lo, hi === lo ? Math.round(hi * 1.15) : hi];
 }
 
+function parsePostedDays(posted?: string): number | undefined {
+  if (!posted) return undefined;
+  const p = posted.toLowerCase();
+  if (p.includes("hour") || p.includes("today") || p.includes("just")) return 0;
+  const m = p.match(/(\d+)\s*(day|week|month)/);
+  if (!m) return undefined;
+  const n = parseInt(m[1], 10);
+  if (m[2] === "week") return n * 7;
+  if (m[2] === "month") return n * 30;
+  return n;
+}
+
 function pickHighlights(j: SerpJob, kind: "resp" | "req"): string[] | undefined {
   const wanted =
     kind === "resp"
@@ -105,6 +118,7 @@ function normalize(jobs: SerpJob[]): RawJob[] {
       company: j.company_name,
       location: j.location ?? "—",
       mode: deriveMode(j),
+      logo: j.thumbnail,
       salary: salary || undefined,
       salaryRange: parseSalary(salary),
       overview: j.description?.slice(0, 600),
@@ -112,6 +126,7 @@ function normalize(jobs: SerpJob[]): RawJob[] {
       requirements: pickHighlights(j, "req"),
       applyUrl: j.apply_options?.[0]?.link ?? j.share_link,
       postedAt: j.detected_extensions?.posted_at,
+      postedDays: parsePostedDays(j.detected_extensions?.posted_at),
       via: j.via,
     });
   }

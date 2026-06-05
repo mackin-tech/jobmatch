@@ -1,5 +1,5 @@
-// Shared job/profile types. A RawJob is what a source (SerpAPI or demo data)
-// provides; scoring turns it into a ScoredJob by adding score/factors/reasons.
+// Live-data-only job types. No mock personas or seeded listings — everything
+// renders from the live SerpAPI feed.
 
 export type ScoreFactor = { label: string; value: number };
 
@@ -11,21 +11,16 @@ export type RawJob = {
   company: string;
   location: string;
   mode: WorkMode;
+  logo?: string;
   salary?: string;
-  /** Parsed numeric salary range in thousands (e.g. [85, 100]) when known. */
   salaryRange?: [number, number];
   overview?: string;
   responsibilities?: string[];
   requirements?: string[];
   applyUrl?: string;
   postedAt?: string;
+  postedDays?: number;
   via?: string;
-  // Enrichment fields — present only for curated demo data; live results
-  // leave these undefined and the UI hides the blocks (never shows blanks).
-  rating?: number;
-  reviews?: string;
-  companyIntel?: string;
-  glassdoorSummary?: string;
 };
 
 export type ScoredJob = RawJob & {
@@ -34,25 +29,13 @@ export type ScoredJob = RawJob & {
   reasons: string[];
 };
 
-export type Profile = {
-  name: string;
-  initials: string;
-  title: string;
-  email: string;
-  seniority: string;
-  /** Coarse seniority rank used by scoring: 1 junior … 5 staff/principal. */
-  seniorityRank: number;
-  roleCategory: string;
-  roleKeywords: string[];
-  industry: string;
+// What the user is looking for. Drives the ranking. No fake identity — just
+// the search intent, with neutral defaults until the user refines.
+export type Preferences = {
+  role: string;
   location: string;
-  searchLocation: string;
-  preferredModes: WorkMode[];
-  salaryExpectation: string;
-  salaryRange: [number, number];
-  skills: string[];
-  strengths: string[];
-  growthAreas: string[];
+  modes: WorkMode[];
+  minSalary: number; // in thousands; 0 = no minimum
 };
 
 export type Criteria = {
@@ -60,11 +43,4 @@ export type Criteria = {
   location: string;
   remoteOnly: boolean;
   minScore: number;
-};
-
-export type AlertItem = {
-  name: string;
-  detail: string;
-  lastSent: string;
-  active: boolean;
 };

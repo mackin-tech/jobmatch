@@ -1,58 +1,63 @@
 import Link from "next/link";
 import type { ScoredJob } from "@/lib/types";
-import { Btn, Chip, LogoPH, Score, Stars, Tag } from "./ui";
+import { Btn, Chip, Score } from "./ui";
+import { Logo } from "./Logo";
 
 export function JobCard({ job }: { job: ScoredJob }) {
   return (
-    <div className="flex gap-4 rounded-lg border border-line bg-white p-4 transition-colors hover:border-line2">
-      <LogoPH size={46} />
+    <Link
+      href={`/matches/${job.slug}`}
+      className="group flex gap-4 rounded-2xl border border-line bg-white p-5 shadow-card transition-all hover:-translate-y-px hover:border-line2 hover:shadow-lift"
+    >
+      <Logo src={job.logo} name={job.company} size={48} />
 
-      <div className="flex grow flex-col gap-2">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <Link
-              href={`/matches/${job.slug}`}
-              className="text-[15px] font-semibold text-ink hover:text-accent-ink"
-            >
+      <div className="flex min-w-0 grow flex-col gap-[10px]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-[16px] font-semibold text-ink group-hover:text-accent-ink">
               {job.title}
-            </Link>
-            <p className="text-xs text-ink3">
+            </h3>
+            <p className="truncate text-[13px] text-ink2">
               {job.company} · {job.location}
             </p>
           </div>
-          <Score value={job.score} size={58} />
+          <Score value={job.score} size={56} />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Tag>{job.mode}</Tag>
-          {job.salary && <Tag>{job.salary}</Tag>}
-          {job.postedAt && <span className="text-xs text-ink3">{job.postedAt}</span>}
-          {job.rating != null && (
-            <span className="flex items-center gap-1">
-              <Stars rating={job.rating} />
-              <span className="text-xs text-ink3">
-                {job.rating} · {job.reviews}
-              </span>
-            </span>
-          )}
+        <div className="flex flex-wrap items-center gap-[6px] text-xs text-ink3">
+          <span className="rounded-md bg-surf px-2 py-1 font-medium text-ink2">{job.mode}</span>
+          {job.salary && <span className="rounded-md bg-surf px-2 py-1 font-medium text-ink2">{job.salary}</span>}
+          {job.postedAt && <span>· {job.postedAt}</span>}
+          {job.via && <span>· {job.via.replace(/^via /, "")}</span>}
         </div>
 
         <div className="flex flex-wrap items-center gap-[6px]">
-          <span className="text-xs font-semibold text-ink2">Why:</span>
           {job.reasons.map((r) => (
             <Chip key={r} soft>
               {r}
             </Chip>
           ))}
+          <span className="ml-auto hidden text-xs font-semibold text-accent-ink group-hover:inline">
+            View →
+          </span>
         </div>
       </div>
+    </Link>
+  );
+}
 
-      <div className="flex w-24 flex-col justify-center gap-2">
-        <Btn kind="primary" size="sm" href={`/matches/${job.slug}`}>
-          View
+/** Compact button row variant used where a non-link footer is needed. */
+export function JobCardActions({ slug, applyUrl }: { slug: string; applyUrl?: string }) {
+  return (
+    <div className="flex gap-2">
+      <Btn kind="primary" size="sm" href={`/matches/${slug}`}>
+        View
+      </Btn>
+      {applyUrl && (
+        <Btn size="sm" href={applyUrl}>
+          Apply
         </Btn>
-        <Btn size="sm">Save</Btn>
-      </div>
+      )}
     </div>
   );
 }
