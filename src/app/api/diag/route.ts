@@ -14,8 +14,8 @@ export async function GET() {
     try {
       const u = new URL("https://serpapi.com/search.json");
       u.searchParams.set("engine", "google_jobs");
-      u.searchParams.set("q", "product designer");
-      u.searchParams.set("location", "Germany");
+      u.searchParams.set("q", "product designer Germany");
+      u.searchParams.set("hl", "en");
       u.searchParams.set("api_key", key);
       const r = await fetch(u, { cache: "no-store" });
       const j = (await r.json()) as { error?: string; jobs_results?: unknown[] };
