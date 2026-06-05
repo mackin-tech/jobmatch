@@ -170,11 +170,11 @@ export const PROFILE: Profile = {
   roleCategory: "Product / UX Design",
   roleKeywords: ["product designer", "ux designer", "ux", "product design", "designer"],
   industry: "SaaS · Fintech",
-  location: "Berlin · EU",
-  searchLocation: "Germany",
+  location: "Remote · US",
+  searchLocation: "United States",
   preferredModes: ["Remote", "Hybrid"],
-  salaryExpectation: "€75–95k",
-  salaryRange: [75, 95],
+  salaryExpectation: "$120–160k",
+  salaryRange: [120, 160],
   skills: [
     "Design systems",
     "Figma",
@@ -205,7 +205,7 @@ export const ALERTS: AlertItem[] = [
 
 export const DEFAULT_CRITERIA = {
   query: "product designer",
-  location: "Germany",
+  location: "United States",
   remoteOnly: false,
   minScore: 0,
 };

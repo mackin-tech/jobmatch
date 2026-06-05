@@ -119,12 +119,8 @@ function normalize(jobs: SerpJob[]): RawJob[] {
 }
 
 function buildQuery(criteria: Criteria): string {
-  // Google Jobs is unreliable with a separate `location` param (often returns
-  // "no results"); folding the place name into the query text is far more
-  // robust, so we build one rich query string here.
   const parts = [criteria.query.trim() || "product designer"];
   if (criteria.remoteOnly) parts.push("remote");
-  if (criteria.location) parts.push(criteria.location);
   return parts.join(" ");
 }
 
@@ -141,6 +137,10 @@ export async function searchJobs(criteria: Criteria): Promise<RawJob[] | null> {
   const url = new URL(ENDPOINT);
   url.searchParams.set("engine", "google_jobs");
   url.searchParams.set("q", buildQuery(criteria));
+  // The `location` param is reliable for dense markets (US/UK). Sparse markets
+  // (e.g. "product designer" in Germany) legitimately return nothing — that's a
+  // Google Jobs coverage gap, not a bug, and we fall back to demo data.
+  if (criteria.location) url.searchParams.set("location", criteria.location);
   url.searchParams.set("hl", "en");
   url.searchParams.set("api_key", apiKey);
 
