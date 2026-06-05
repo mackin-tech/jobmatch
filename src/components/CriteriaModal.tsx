@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { MATCH_COUNT } from "@/lib/data";
+import type { Criteria } from "@/lib/types";
 import { Bar, Btn, Chip, Divider, Field } from "./ui";
 
-export function CriteriaModal() {
+export function CriteriaModal({ criteria }: { criteria: Criteria }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -72,10 +72,15 @@ export function CriteriaModal() {
 
             <Divider style={{ margin: "16px 0" }} />
             <div className="flex items-center justify-between">
-              <span className="text-xs text-ink3">~{MATCH_COUNT} matches with these filters</span>
+              <span className="text-xs text-ink3">Re-runs the live search instantly</span>
               <div className="flex gap-[10px]">
                 <Btn onClick={() => setOpen(false)}>Cancel</Btn>
-                <Btn kind="primary">Apply &amp; re-search</Btn>
+                <Btn
+                  kind="primary"
+                  href={`/matches?q=${encodeURIComponent(criteria.query)}&loc=${encodeURIComponent(criteria.location)}`}
+                >
+                  Apply &amp; re-search
+                </Btn>
               </div>
             </div>
           </div>

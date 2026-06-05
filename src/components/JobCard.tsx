@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { Job } from "@/lib/data";
+import type { ScoredJob } from "@/lib/types";
 import { Btn, Chip, LogoPH, Score, Stars, Tag } from "./ui";
 
-export function JobCard({ job }: { job: Job }) {
+export function JobCard({ job }: { job: ScoredJob }) {
   return (
     <div className="flex gap-4 rounded-lg border border-line bg-white p-4 transition-colors hover:border-line2">
       <LogoPH size={46} />
@@ -25,13 +25,16 @@ export function JobCard({ job }: { job: Job }) {
 
         <div className="flex flex-wrap items-center gap-2">
           <Tag>{job.mode}</Tag>
-          <Tag>{job.salary}</Tag>
-          <span className="flex items-center gap-1">
-            <Stars rating={job.rating} />
-            <span className="text-xs text-ink3">
-              {job.rating} · {job.reviews}
+          {job.salary && <Tag>{job.salary}</Tag>}
+          {job.postedAt && <span className="text-xs text-ink3">{job.postedAt}</span>}
+          {job.rating != null && (
+            <span className="flex items-center gap-1">
+              <Stars rating={job.rating} />
+              <span className="text-xs text-ink3">
+                {job.rating} · {job.reviews}
+              </span>
             </span>
-          </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-[6px]">

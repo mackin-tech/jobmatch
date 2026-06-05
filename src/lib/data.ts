@@ -1,28 +1,11 @@
-// Static demo data for the JobMatch screens. In production this comes from the
-// profile parser, the SERP job search, and the enrichment pipeline.
+// Curated demo data. Used as the graceful fallback when the live SerpAPI
+// search is unavailable (no key locally, rate-capped, or an API error).
 
-export type ScoreFactor = { label: string; value: number };
+import type { Profile, RawJob, AlertItem } from "./types";
 
-export type Job = {
-  slug: string;
-  title: string;
-  company: string;
-  location: string;
-  mode: "Remote" | "Hybrid" | "On-site";
-  salary: string;
-  score: number;
-  rating: number;
-  reviews: string;
-  reasons: string[];
-  overview: string;
-  responsibilities: string[];
-  requirements: string[];
-  factors: ScoreFactor[];
-  companyIntel: string;
-  glassdoorSummary: string;
-};
+export type { AlertItem } from "./types";
 
-export const JOBS: Job[] = [
+export const RAW_JOBS: RawJob[] = [
   {
     slug: "northwind-senior-product-designer",
     title: "Senior Product Designer",
@@ -30,10 +13,9 @@ export const JOBS: Job[] = [
     location: "Remote · EU",
     mode: "Remote",
     salary: "€85–100k",
-    score: 94,
-    rating: 4,
-    reviews: "1.2k reviews",
-    reasons: ["Skill overlap 9/10", "Remote", "Salary fit"],
+    salaryRange: [85, 100],
+    via: "via LinkedIn",
+    postedAt: "2 days ago",
     overview:
       "Own the end-to-end design of Northwind's core analytics product, from early discovery through polished delivery. You'll partner closely with product and engineering to ship a coherent, well-considered experience.",
     responsibilities: [
@@ -45,12 +27,8 @@ export const JOBS: Job[] = [
       "6+ years designing complex B2B SaaS products.",
       "Fluency with Figma, prototyping, and design systems.",
     ],
-    factors: [
-      { label: "Skills overlap", value: 90 },
-      { label: "Seniority fit", value: 95 },
-      { label: "Location / remote", value: 100 },
-      { label: "Salary alignment", value: 78 },
-    ],
+    rating: 4,
+    reviews: "1.2k reviews",
     companyIntel:
       "Series B fintech infrastructure company, ~180 people, remote-first across the EU. Strong design culture with a dedicated research function.",
     glassdoorSummary:
@@ -63,10 +41,9 @@ export const JOBS: Job[] = [
     location: "Berlin · Hybrid",
     mode: "Hybrid",
     salary: "€90–110k",
-    score: 88,
-    rating: 4,
-    reviews: "430 reviews",
-    reasons: ["Seniority match", "Design systems"],
+    salaryRange: [90, 110],
+    via: "via Glassdoor",
+    postedAt: "1 week ago",
     overview:
       "Set the UX direction for Castor's developer tooling suite and mentor a small team of product designers.",
     responsibilities: [
@@ -78,12 +55,8 @@ export const JOBS: Job[] = [
       "7+ years in UX, with team leadership experience.",
       "Track record building and scaling design systems.",
     ],
-    factors: [
-      { label: "Skills overlap", value: 85 },
-      { label: "Seniority fit", value: 96 },
-      { label: "Location / remote", value: 70 },
-      { label: "Salary alignment", value: 92 },
-    ],
+    rating: 4,
+    reviews: "430 reviews",
     companyIntel:
       "Developer-tools startup, ~90 people, Berlin HQ with hybrid expectations of two days on-site.",
     glassdoorSummary:
@@ -96,10 +69,9 @@ export const JOBS: Job[] = [
     location: "Remote · Global",
     mode: "Remote",
     salary: "€78–92k",
-    score: 81,
-    rating: 3,
-    reviews: "86 reviews",
-    reasons: ["Industry: SaaS", "Remote"],
+    salaryRange: [78, 92],
+    via: "via Indeed",
+    postedAt: "3 days ago",
     overview:
       "Design the platform primitives, permissions, and settings surfaces that the rest of Ovid builds on.",
     responsibilities: [
@@ -110,14 +82,9 @@ export const JOBS: Job[] = [
       "4+ years in product design, ideally platform or infra surfaces.",
       "Comfortable designing for complex, stateful systems.",
     ],
-    factors: [
-      { label: "Skills overlap", value: 80 },
-      { label: "Seniority fit", value: 78 },
-      { label: "Location / remote", value: 100 },
-      { label: "Salary alignment", value: 74 },
-    ],
-    companyIntel:
-      "Early-stage SaaS company, fully remote, ~45 people. Lean design team of two.",
+    rating: 3,
+    reviews: "86 reviews",
+    companyIntel: "Early-stage SaaS company, fully remote, ~45 people. Lean design team of two.",
     glassdoorSummary:
       "A smaller review set; sentiment is positive on flexibility, mixed on process maturity.",
   },
@@ -128,10 +95,9 @@ export const JOBS: Job[] = [
     location: "Remote · EU",
     mode: "Remote",
     salary: "€95k+",
-    score: 79,
-    rating: 4,
-    reviews: "210 reviews",
-    reasons: ["Staff level", "Remote"],
+    salaryRange: [95, 120],
+    via: "via LinkedIn",
+    postedAt: "5 days ago",
     overview:
       "Operate as an individual-contributor design leader across Pelo's most ambiguous, high-leverage problems.",
     responsibilities: [
@@ -142,16 +108,10 @@ export const JOBS: Job[] = [
       "8+ years, with staff-level IC experience.",
       "Strong systems thinking and written communication.",
     ],
-    factors: [
-      { label: "Skills overlap", value: 82 },
-      { label: "Seniority fit", value: 88 },
-      { label: "Location / remote", value: 100 },
-      { label: "Salary alignment", value: 85 },
-    ],
-    companyIntel:
-      "Growth-stage consumer-health company, remote across the EU, ~260 people.",
-    glassdoorSummary:
-      "Reviewers value the mission and compensation; some cite reorg churn.",
+    rating: 4,
+    reviews: "210 reviews",
+    companyIntel: "Growth-stage consumer-health company, remote across the EU, ~260 people.",
+    glassdoorSummary: "Reviewers value the mission and compensation; some cite reorg churn.",
   },
   {
     slug: "hark-ux-lead-growth",
@@ -160,12 +120,10 @@ export const JOBS: Job[] = [
     location: "Berlin · Hybrid",
     mode: "Hybrid",
     salary: "€80–98k",
-    score: 76,
-    rating: 3,
-    reviews: "150 reviews",
-    reasons: ["Growth focus", "Hybrid"],
-    overview:
-      "Lead UX for Hark's growth surfaces: onboarding, activation, and monetization experiments.",
+    salaryRange: [80, 98],
+    via: "via Glassdoor",
+    postedAt: "1 week ago",
+    overview: "Lead UX for Hark's growth surfaces: onboarding, activation, and monetization experiments.",
     responsibilities: [
       "Own the onboarding and activation experience.",
       "Run a steady cadence of experiments with the growth pod.",
@@ -174,16 +132,10 @@ export const JOBS: Job[] = [
       "5+ years in product design with growth experience.",
       "Comfortable with experimentation and data.",
     ],
-    factors: [
-      { label: "Skills overlap", value: 78 },
-      { label: "Seniority fit", value: 80 },
-      { label: "Location / remote", value: 68 },
-      { label: "Salary alignment", value: 80 },
-    ],
-    companyIntel:
-      "Consumer marketplace, ~120 people, Berlin HQ with hybrid working.",
-    glassdoorSummary:
-      "Mixed but improving; reviewers note strong growth team, busy roadmap.",
+    rating: 3,
+    reviews: "150 reviews",
+    companyIntel: "Consumer marketplace, ~120 people, Berlin HQ with hybrid working.",
+    glassdoorSummary: "Mixed but improving; reviewers note strong growth team, busy roadmap.",
   },
   {
     slug: "vela-senior-ux-designer",
@@ -192,52 +144,37 @@ export const JOBS: Job[] = [
     location: "Remote · EU",
     mode: "Remote",
     salary: "€74–88k",
-    score: 72,
-    rating: 4,
-    reviews: "98 reviews",
-    reasons: ["Remote", "Industry fit"],
-    overview:
-      "Design core flows for Vela's scheduling product with a small, senior team.",
+    salaryRange: [74, 88],
+    via: "via Indeed",
+    postedAt: "4 days ago",
+    overview: "Design core flows for Vela's scheduling product with a small, senior team.",
     responsibilities: [
       "Design and ship core scheduling and calendar flows.",
       "Contribute to a shared component library.",
     ],
-    requirements: [
-      "5+ years in UX/product design.",
-      "Strong interaction design fundamentals.",
-    ],
-    factors: [
-      { label: "Skills overlap", value: 74 },
-      { label: "Seniority fit", value: 76 },
-      { label: "Location / remote", value: 100 },
-      { label: "Salary alignment", value: 70 },
-    ],
-    companyIntel:
-      "Bootstrapped productivity company, fully remote, ~30 people.",
-    glassdoorSummary:
-      "Small sample; consistently positive on autonomy and work-life balance.",
+    requirements: ["5+ years in UX/product design.", "Strong interaction design fundamentals."],
+    rating: 4,
+    reviews: "98 reviews",
+    companyIntel: "Bootstrapped productivity company, fully remote, ~30 people.",
+    glassdoorSummary: "Small sample; consistently positive on autonomy and work-life balance.",
   },
 ];
 
-export function getJob(slug: string): Job | undefined {
-  return JOBS.find((j) => j.slug === slug);
-}
-
-export const PROFILE = {
+export const PROFILE: Profile = {
   name: "Alex Kim",
   initials: "AK",
   title: "Senior Product Designer",
   email: "alex.kim@email.com",
   seniority: "Senior (6–9 yrs)",
+  seniorityRank: 4,
   roleCategory: "Product / UX Design",
+  roleKeywords: ["product designer", "ux designer", "ux", "product design", "designer"],
   industry: "SaaS · Fintech",
   location: "Berlin · EU",
+  searchLocation: "Germany",
+  preferredModes: ["Remote", "Hybrid"],
   salaryExpectation: "€75–95k",
-  jobTypes: [
-    { label: "Remote", state: "on" as const },
-    { label: "Hybrid", state: "off" as const },
-    { label: "On-site", state: "soft" as const },
-  ],
+  salaryRange: [75, 95],
   skills: [
     "Design systems",
     "Figma",
@@ -261,26 +198,14 @@ export const PROFILE = {
   ],
 };
 
-export type AlertItem = {
-  name: string;
-  detail: string;
-  lastSent: string;
-  active: boolean;
-};
-
 export const ALERTS: AlertItem[] = [
-  {
-    name: "Senior Design · Remote EU",
-    detail: "Daily · ≥80",
-    lastSent: "6h ago",
-    active: true,
-  },
-  {
-    name: "UX roles · Berlin",
-    detail: "Weekly · ≥70",
-    lastSent: "2d ago",
-    active: true,
-  },
+  { name: "Senior Design · Remote EU", detail: "Daily · ≥80", lastSent: "6h ago", active: true },
+  { name: "UX roles · Berlin", detail: "Weekly · ≥70", lastSent: "2d ago", active: true },
 ];
 
-export const MATCH_COUNT = 142;
+export const DEFAULT_CRITERIA = {
+  query: "product designer",
+  location: "Germany",
+  remoteOnly: false,
+  minScore: 0,
+};

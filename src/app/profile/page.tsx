@@ -51,11 +51,14 @@ export default function ProfilePage() {
 
             <span className="eyebrow">Job type</span>
             <div className="my-2 flex flex-wrap gap-[6px]">
-              {PROFILE.jobTypes.map((t) => (
-                <Chip key={t.label} on={t.state === "on"} soft={t.state === "soft"}>
-                  {t.label}
-                </Chip>
-              ))}
+              {(["Remote", "Hybrid", "On-site"] as const).map((m) => {
+                const on = PROFILE.preferredModes.includes(m);
+                return (
+                  <Chip key={m} on={on} soft={!on}>
+                    {m}
+                  </Chip>
+                );
+              })}
             </div>
 
             <div className="mt-2 flex gap-5">
