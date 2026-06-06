@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# JobMatch
 
-## Getting Started
+A live job search app. It pulls real listings from Google Jobs (via SerpAPI),
+ranks them by how well they match the search, and shows each role's details with
+a transparent match-score breakdown and an apply link.
 
-First, run the development server:
+Built with Next.js (App Router) + TypeScript + Tailwind CSS v4.
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local      # then paste your SerpAPI key into .env.local
+npm run dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without a SerpAPI key the app runs fine but shows a "live feed unavailable"
+state (there is no mock data). Add the key to see real jobs.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+One variable, `serpapi` (your SerpAPI key). See `.env.example`. Get a key at
+https://serpapi.com/manage-api-key. In production, set it as a **Sensitive**
+environment variable in Vercel, never in a committed file.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server (Turbopack) |
+| `npm run build` | Production build + type check |
+| `npm start` | Run the production build locally |
+| `npm run lint` | Lint |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How it works
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `src/lib/serpapi.ts` — server-only SerpAPI client. Reads `process.env.serpapi`,
+  normalizes Google Jobs results, caches each query for an hour, and returns
+  `null` (never throws) when unavailable.
+- `src/lib/scoring.ts` — pure relevance scoring (role match, freshness, work
+  mode, pay signal) with a per-factor breakdown.
+- `src/lib/jobs.ts` — orchestrates fetch + score + filter. **Security:** the
+  paid API is only ever called with one fixed, cached query so a public page
+  cannot run up the bill; user keywords/location re-rank and filter in memory.
+- `src/app/matches` — the dashboard and job detail pages.
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Deploys to Vercel. Set the `serpapi` env var in the Vercel project, then push or
+run `vercel --prod`. See **HANDOFF.md** for the full ownership and deployment
+guide.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Status / known limits
+
+- Match score is relevance-based (not a personalized candidate match). A real
+  candidate profile would need a profile source; the original LinkedIn parsing
+  provider was discontinued and removed.
+- SerpAPI free tier is ~100 searches/month and has sparse coverage for some
+  non-US queries.
+- Saved jobs and email alerts are UI shells, not yet wired to storage/email.
+
+See **HANDOFF.md** for the complete handoff, architecture, and roadmap.
